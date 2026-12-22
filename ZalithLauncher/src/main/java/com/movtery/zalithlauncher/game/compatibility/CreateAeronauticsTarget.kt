@@ -40,7 +40,7 @@ object CreateAeronauticsTarget {
         }
         if (environment.javaMajorVersion == null) {
             blockers += "Java runtime version is unknown; Java 21 is required for this target."
-        } else if (environment.javaMajorVersion < MINIMUM_JAVA_MAJOR) {
+        } else if (environment.javaMajorVersion != REQUIRED_JAVA_MAJOR) {
             blockers += "Java ${environment.javaMajorVersion} is not the required Java 21 runtime."
         }
 
