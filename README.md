@@ -45,11 +45,13 @@ Never commit signing keys, passwords, API keys, OAuth secrets, or private config
 - [x] Create the standalone EmberCraft repository.
 - [x] Review the upstream license and documented modification conditions.
 - [x] Record the upstream architecture and integration plan.
-- [ ] Prepare a clean source snapshot with secrets and proprietary documents excluded.
-- [ ] Establish a reproducible Android build baseline.
-- [ ] Implement device graphics capability probing.
-- [ ] Implement renderer registry and selection policy.
-- [ ] Add diagnostics and compatibility tests.
+- [ ] Import a complete, audited upstream source snapshot (including required native and runtime assets).
+- [ ] Establish a reproducible Android build baseline with safe local/CI signing configuration.
+- [x] Add passive Android graphics capability probing foundation.
+- [x] Add conservative renderer requirement assessment and unit tests.
+- [x] Add the required unofficial-modification notice component (startup/main-screen integration pending).
+- [ ] Wire assessments to verified renderer payload metadata and diagnostics.
+- [ ] Run unit tests and Android build against the complete project.
 - [ ] Build and test the first debug APK.
 
 ## Target test device
