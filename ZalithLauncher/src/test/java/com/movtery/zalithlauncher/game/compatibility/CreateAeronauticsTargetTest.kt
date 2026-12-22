@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CreateAeronauticsTargetTest {
-    private val completeMods = setOf("create", "sable", "aeronautics")
+    private val completeMods = setOf("create", "sable", "aeronautics_bundled")
 
     @Test
     fun acceptsTheOfficialTargetStack() {
@@ -59,6 +59,15 @@ class CreateAeronauticsTargetTest {
         )
         assertTrue(result.compatible)
         assertTrue(result.warnings.any { it.contains("Iris") })
+    }
+
+    @Test
+    fun unsupportedNewerJavaIsNotAssumedCompatible() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment("1.21.1", "NeoForge", 25, completeMods)
+        )
+        assertFalse(result.compatible)
+        assertTrue(result.blockers.any { it.contains("Java 25") })
     }
 
     @Test
