@@ -18,10 +18,12 @@
 package com.movtery.zalithlauncher.game.renderer
 
 /**
- * Facts collected from Android's public device/graphics APIs.
+ * Facts collected from Android's public device/graphics APIs and, when
+ * available, the already-active game renderer context.
  *
- * A null value means "not detected", not "unsupported". Renderer selection
- * must not turn missing probe data into a compatibility guarantee.
+ * A null value means "not detected", not "unsupported". OpenGL ES support
+ * must never be treated as proof of a desktop OpenGL version exposed by a
+ * translation layer.
  */
 data class GraphicsCapabilities(
     val androidApiLevel: Int,
@@ -32,15 +34,30 @@ data class GraphicsCapabilities(
     val eglVendor: String?,
     val eglVersion: String?,
     val eglExtensions: Set<String>,
-    val probeWarnings: List<String> = emptyList()
+    val probeWarnings: List<String> = emptyList(),
+    val desktopGlVersion: String? = null,
+    val glslVersion: String? = null,
+    val glVendor: String? = null,
+    val glRenderer: String? = null
 ) {
     val hasVulkanEvidence: Boolean
         get() = vulkanHardwareLevel != null || vulkanApiVersion != null
+
+    val parsedOpenGlesVersion: GraphicsApiVersion?
+        get() = GraphicsApiVersion.parse(openGlesVersion)
+
+    val parsedDesktopGlVersion: GraphicsApiVersion?
+        get() = GraphicsApiVersion.parse(desktopGlVersion)
+
+    val parsedGlslVersion: GraphicsApiVersion?
+        get() = GraphicsApiVersion.parse(glslVersion)
 }
 
 /** Requirements declared by a renderer integration, not guessed from its name. */
 data class RendererRequirements(
     val minimumGles: Pair<Int, Int>? = null,
+    val minimumDesktopGl: GraphicsApiVersion? = null,
+    val minimumGlsl: GraphicsApiVersion? = null,
     val requiresVulkan: Boolean = false,
     val requiredEglExtensions: Set<String> = emptySet(),
     val supportedAbis: Set<String> = emptySet()
