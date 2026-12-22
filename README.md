@@ -1,59 +1,61 @@
 # EmberCraft
 
-An Android-focused Minecraft Java launcher project exploring broad mod compatibility and balanced performance on mobile hardware.
+EmberCraft is an unofficial modified Android launcher project for Minecraft: Java Edition. It is intended to preserve the established Zalith Launcher 2 / PojavLauncher architecture while adding carefully validated device capability detection, renderer selection, and diagnostics.
 
-> **Status:** Early architecture and repository bootstrap. No installable APK is available yet.
+> **Development status:** Repository foundation and upstream review are in progress. There is no installable APK yet.
 
-## Project goals
+## Goals
 
-- Preserve a familiar Android launcher workflow.
-- Improve compatibility through explicit runtime and graphics capability detection.
-- Offer renderer selection based on verified device capabilities.
-- Make performance choices transparent and configurable.
-- Keep diagnostics useful when a mod, loader, or renderer is incompatible.
+- Retain the upstream Android launcher and runtime pipeline.
+- Improve compatibility through real device and graphics capability detection.
+- Add renderer selection based on verified requirements, with safe fallback behavior.
+- Keep per-profile settings and diagnostics clear.
+- Avoid claims of universal mod or renderer compatibility.
 
 ## Planned components
 
 | Component | Responsibility |
 | --- | --- |
-| Launcher UI | Profiles, launch configuration, settings, and diagnostics |
-| Runtime layer | Java runtime discovery and game process lifecycle |
-| Compatibility engine | Device capability probes and compatibility decisions |
-| Renderer manager | Backend discovery, validation, and selection |
-| Mod/profile manager | Per-instance configuration and mod organization |
-| Diagnostics | Launch logs and actionable compatibility reports |
+| Android launcher | Compose UI, profiles, settings, and permissions |
+| Runtime integration | Java runtime discovery and game process lifecycle |
+| Capability probe | Android, ABI, EGL/GLES, and Vulkan capability discovery |
+| Renderer manager | Backend registry, requirement checks, and selection |
+| Diagnostics | Launch context and actionable compatibility reports |
 
-## Graphics strategy
+Potential renderer candidates include GL4ES, LTW, and Zink. Their availability depends on the device, driver, runtime, and upstream integration. No backend is assumed to work universally.
 
-Potential backends to investigate include GL4ES, LTW, and Zink. Availability will depend on the Android device, driver, runtime, and upstream integration. EmberCraft will not claim universal mod compatibility.
+## Upstream and licensing
 
-## Target device for initial testing
+EmberCraft is an unofficial modified project based on Zalith Launcher 2, which documents PojavLauncher as its launch-engine foundation.
 
-Motorola Moto G54 5G (12 GB RAM). Hardware and driver capabilities must be queried on-device rather than assumed from the model name.
+- See [upstream review](docs/UPSTREAM.md).
+- See [architecture plan](docs/ARCHITECTURE.md).
+- See [NOTICE.md](NOTICE.md) for attribution and additional upstream conditions.
+- The upstream-derived launcher components are GPL-3.0; see [LICENSE](LICENSE).
+- Proprietary upstream User Agreement and Privacy Policy documents must not be copied or bundled.
 
-## Development principles
+Modified builds must clearly identify themselves as an **Unofficial Modified Version** on the startup screen or main interface and retain required copyright notices.
 
-1. Build on a legally compatible upstream foundation; do not copy code until its license and attribution requirements are reviewed.
-2. Keep experimental renderer code isolated behind interfaces.
-3. Detect capabilities before selecting a backend.
-4. Never bundle signing keys, passwords, tokens, or private credentials.
-5. Validate changes with reproducible builds and device testing.
+## Security
 
-## Roadmap
+Never commit signing keys, passwords, API keys, OAuth secrets, or private configuration. The source mirror reviewed during bootstrap contained exposed default signing credentials; those values must not be reused. See the security guidance in [NOTICE.md](NOTICE.md).
 
-- [x] Create the standalone repository.
-- [ ] Document upstream provenance and license requirements.
-- [ ] Inspect and select the compatible launcher foundation.
-- [ ] Add Android project skeleton and CI validation.
+## Initial roadmap
+
+- [x] Create the standalone EmberCraft repository.
+- [x] Review the upstream license and documented modification conditions.
+- [x] Record the upstream architecture and integration plan.
+- [ ] Prepare a clean source snapshot with secrets and proprietary documents excluded.
+- [ ] Establish a reproducible Android build baseline.
 - [ ] Implement device graphics capability probing.
 - [ ] Implement renderer registry and selection policy.
-- [ ] Add diagnostics and compatibility test matrix.
-- [ ] Produce and test the first debug APK.
+- [ ] Add diagnostics and compatibility tests.
+- [ ] Build and test the first debug APK.
+
+## Target test device
+
+Initial validation target: Motorola Moto G54 5G. Hardware and driver capabilities must be queried on-device rather than inferred from the model name.
 
 ## Contributing
 
-This project is in early development. Please open an issue before proposing large changes.
-
-## License
-
-No license has been selected yet. Until one is added, standard copyright applies; do not assume the code is open for reuse.
+This project is in early development. Open an issue before proposing large architectural changes.
