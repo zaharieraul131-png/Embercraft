@@ -34,6 +34,12 @@ guaranteed choices. Each backend declares supported contexts and
 requirements. Selection must use verified capabilities and provide a
 safe fallback; it must not claim universal mod compatibility.
 
+### Modpack compatibility preflight
+
+Named modpack targets declare their exact Minecraft version, loader, Java runtime, and required mod IDs. A preflight result separates hard blockers from advisory performance warnings. Unknown runtime data is never treated as a pass. The first target is Create Aeronautics 1.21.1 on NeoForge with Java 21; see [CREATE_AERONAUTICS.md](CREATE_AERONAUTICS.md).
+
+This policy must eventually consume the installer's actual version/runtime state and parsed mod metadata. Until then, its pure assessment API is a testable foundation, not a launch gate.
+
 ### Diagnostics
 
 Record selected renderer, detected capabilities, launch arguments,
