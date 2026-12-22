@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: embercraft-android-build
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build universal Android APK
