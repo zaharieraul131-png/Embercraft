@@ -19,18 +19,38 @@ object CreateAeronauticsTarget {
     const val MINECRAFT_VERSION = "1.21.1"
     const val REQUIRED_JAVA_MAJOR = 21
     const val REQUIRED_LOADER = "neoforge"
+    const val MINIMUM_NEOFORGE_VERSION = "21.1.228"
     val MINIMUM_DESKTOP_GL = GraphicsApiVersion(3, 2)
 
     val requiredMods: Set<String> = setOf("create", "sable", "aeronautics_bundled")
+    val recommendedModVersions: Map<String, String> = mapOf(
+        "create" to "6.0.10",
+        "sable" to "2.0.7",
+        "aeronautics_bundled" to "1.3.3"
+    )
 
     val performanceGuidance: List<String> = listOf(
-        "Start without shader packs; Aeronautics reports visual issues with Iris.",
+        "Start without shaders; Aeronautics 1.3.3 includes specific Iris fixes, but shader compatibility still needs testing.",
+        "Use Sable 2.0.7 or newer for its matched Veil 4.6.x dependency; avoid stale standalone Veil jars.",
         "Begin with a 6-8 chunk render distance and 4-6 chunk simulation distance.",
         "Keep large moving contraptions and high entity counts limited while testing.",
         "Close other memory-heavy apps before launching; do not allocate all device RAM to Java.",
         "If rendering fails, test another renderer only when its native payload is present."
     )
 
+    private fun compareNumericVersions(actual: String, required: String): Int? {
+        val actualParts = Regex("""\d+""").findAll(actual.substringBefore('+'))
+            .mapNotNull { it.value.toIntOrNull() }.toList()
+        val requiredParts = Regex("""\d+""").findAll(required)
+            .mapNotNull { it.value.toIntOrNull() }.toList()
+        if (actualParts.isEmpty() || requiredParts.isEmpty()) return null
+        for (index in requiredParts.indices) {
+            val actualPart = actualParts.getOrNull(index) ?: return -1
+            val comparison = actualPart.compareTo(requiredParts[index])
+            if (comparison != 0) return comparison
+        }
+        return 0
+    }
     fun assess(environment: GameEnvironment): CreateAeronauticsAssessment {
         val blockers = mutableListOf<String>()
         val warnings = mutableListOf<String>()
@@ -60,8 +80,28 @@ object CreateAeronauticsTarget {
             blockers += "Missing required mod(s): ${missing.sorted().joinToString()}."
         }
 
+        val versions = environment.installedModVersions.mapKeys { it.key.lowercase() }
+        recommendedModVersions.forEach { (modId, minimum) ->
+            if (modId in installed) {
+                val actual = versions[modId]
+                when {
+                    actual == null -> warnings += "Installed version of " + modId + " is unknown; recommended baseline is " + minimum + " or newer."
+                    compareNumericVersions(actual, minimum) == null -> warnings += "Could not parse " + modId + " version; verify it is " + minimum + " or newer."
+                    compareNumericVersions(actual, minimum)!! < 0 -> blockers += "Requires " + modId + " " + minimum + " or newer; found " + actual + "."
+                }
+            }
+        }
+
+        if (environment.neoForgeVersion == null) {
+            warnings += "NeoForge build is unknown; recommended baseline is " + MINIMUM_NEOFORGE_VERSION + " or newer."
+        } else {
+            val comparison = compareNumericVersions(environment.neoForgeVersion, MINIMUM_NEOFORGE_VERSION)
+            if (comparison == null) warnings += "Could not parse NeoForge version."
+            else if (comparison < 0) blockers += "Requires NeoForge " + MINIMUM_NEOFORGE_VERSION + " or newer; found " + environment.neoForgeVersion + "."
+        }
+
         if (environment.shaderPackEnabled || "iris" in installed) {
-            warnings += "Iris/shader use is not recommended: Aeronautics has known visual issues with Iris."
+            warnings += "Shader support is optional and renderer-dependent; begin with shaders disabled, then test matching Iris/Veil compatibility versions."
         }
         warnings += "Passing this checklist does not guarantee Android renderer, driver, or device performance."
 
@@ -80,7 +120,9 @@ data class GameEnvironment(
     val javaMajorVersion: Int?,
     val installedModIds: Set<String>,
     val shaderPackEnabled: Boolean = false,
-    val desktopGlVersion: String? = null
+    val desktopGlVersion: String? = null,
+    val neoForgeVersion: String? = null,
+    val installedModVersions: Map<String, String> = emptyMap()
 )
 
 data class CreateAeronauticsAssessment(
