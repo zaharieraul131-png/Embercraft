@@ -70,6 +70,56 @@ class CreateAeronauticsTargetTest {
     }
 
     @Test
+    fun rejectsOutdatedSableVersion() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment(
+                "1.21.1", "NeoForge", 21, completeMods,
+                neoForgeVersion = "21.1.228",
+                installedModVersions = mapOf(
+                    "create" to "6.0.10",
+                    "sable" to "2.0.6",
+                    "aeronautics_bundled" to "1.3.3"
+                )
+            )
+        )
+        assertFalse(result.compatible)
+        assertTrue(result.blockers.any { it.contains("sable 2.0.7") })
+    }
+
+    @Test
+    fun acceptsTheRecommendedDependencySet() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment(
+                "1.21.1", "NeoForge", 21, completeMods,
+                neoForgeVersion = "21.1.228",
+                installedModVersions = mapOf(
+                    "create" to "6.0.10",
+                    "sable" to "2.0.7",
+                    "aeronautics_bundled" to "1.3.3+mc1.21.1"
+                )
+            )
+        )
+        assertTrue(result.compatible)
+    }
+
+    @Test
+    fun rejectsOlderNeoForgeBuild() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment("1.21.1", "NeoForge", 21, completeMods, neoForgeVersion = "21.1.219")
+        )
+        assertFalse(result.compatible)
+        assertTrue(result.blockers.any { it.contains("21.1.228") })
+    }
+
+    @Test
+    fun warnsWhenInstalledVersionsAreUnknown() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment("1.21.1", "NeoForge", 21, completeMods)
+        )
+        assertTrue(result.compatible)
+        assertTrue(result.warnings.any { it.contains("version of sable") })
+    }
+    @Test
     fun warnsWhenIrisIsInstalledOrShadersAreEnabled() {
         val result = CreateAeronauticsTarget.assess(
             GameEnvironment("1.21.1", "NeoForge", 21, completeMods + "iris")
