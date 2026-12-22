@@ -70,7 +70,9 @@ jobs:
 
       - name: Accept Android SDK licenses
         shell: bash
-        run: yes | sdkmanager --licenses
+        run: |
+          command -v sdkmanager
+          sdkmanager --licenses < <(yes)
 
       - name: Install Android NDKs and platform
         shell: bash
