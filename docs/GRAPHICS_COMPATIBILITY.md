@@ -19,7 +19,7 @@ Passing this assessment is not proof of game/mod compatibility. Driver bugs, ren
 
 ## Integration work still required
 
-The existing launcher already has a renderer registry and implementations (including GL4ES, MobileGlues, and Kopper Zink). The new assessment layer is not yet wired into those objects. Before wiring it:
+The existing launcher already has a renderer registry and implementations (including GL4ES, MobileGlues, and Kopper Zink). A Compose notice component has also been added at `ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/components/UnofficialModifiedVersionNotice.kt`. It must be rendered prominently from the startup or main screen before a distributable build. The new assessment layer is not yet wired into those objects. Before wiring it:
 
 1. Audit each renderer's real native requirements and supported ABI payloads.
 2. Confirm which native libraries are packaged in the EmberCraft build.
