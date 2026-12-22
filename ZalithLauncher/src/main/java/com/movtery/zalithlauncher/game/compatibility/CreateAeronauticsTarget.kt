@@ -9,6 +9,8 @@
  */
 package com.movtery.zalithlauncher.game.compatibility
 
+import com.movtery.zalithlauncher.game.renderer.GraphicsApiVersion
+
 /**
  * Explicit compatibility target for the official Create Aeronautics release line.
  * This is a pre-launch checklist, not proof of execution on a particular device.
@@ -17,6 +19,7 @@ object CreateAeronauticsTarget {
     const val MINECRAFT_VERSION = "1.21.1"
     const val REQUIRED_JAVA_MAJOR = 21
     const val REQUIRED_LOADER = "neoforge"
+    val MINIMUM_DESKTOP_GL = GraphicsApiVersion(3, 2)
 
     val requiredMods: Set<String> = setOf("create", "sable", "aeronautics_bundled")
 
@@ -44,6 +47,13 @@ object CreateAeronauticsTarget {
             blockers += "Java ${environment.javaMajorVersion} is not the required Java 21 runtime."
         }
 
+        val desktopGl = GraphicsApiVersion.parse(environment.desktopGlVersion)
+        if (desktopGl == null) {
+            warnings += "Desktop OpenGL version is not yet known; verify it after the active renderer context starts."
+        } else if (desktopGl < MINIMUM_DESKTOP_GL) {
+            blockers += "The active renderer exposes OpenGL $desktopGl; Minecraft 1.21.1 requires desktop OpenGL $MINIMUM_DESKTOP_GL or newer."
+        }
+
         val installed = environment.installedModIds.map { it.lowercase() }.toSet()
         val missing = requiredMods - installed
         if (missing.isNotEmpty()) {
@@ -69,7 +79,8 @@ data class GameEnvironment(
     val loader: String,
     val javaMajorVersion: Int?,
     val installedModIds: Set<String>,
-    val shaderPackEnabled: Boolean = false
+    val shaderPackEnabled: Boolean = false,
+    val desktopGlVersion: String? = null
 )
 
 data class CreateAeronauticsAssessment(
