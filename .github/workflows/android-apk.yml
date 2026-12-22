@@ -40,9 +40,9 @@ jobs:
           rsync -a upstream/ build-src/ \
             --exclude='.git/' \
             --exclude='.github/' \
-            --exclude='README.md' \
-            --exclude='LICENSE' \
-            --exclude='NOTICE.md' \
+            --exclude='/README.md' \
+            --exclude='/LICENSE' \
+            --exclude='/NOTICE.md' \
             --exclude='ZalithLauncher/gradle.properties' \
             --exclude='ZalithLauncher/zalith_launcher*.jks' \
             --exclude='ZalithLauncher/.store_password.txt' \
