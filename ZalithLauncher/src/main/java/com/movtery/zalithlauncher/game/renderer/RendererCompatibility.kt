@@ -20,8 +20,9 @@ package com.movtery.zalithlauncher.game.renderer
 /**
  * Conservative, deterministic compatibility assessment.
  *
- * This is advisory only: passing declared checks does not prove that a
- * renderer works with a particular game, mod, driver, or device.
+ * Desktop OpenGL, OpenGL ES and GLSL are checked independently. GLES support
+ * alone never satisfies a desktop OpenGL requirement; the translated desktop
+ * version must be observed from the active renderer context.
  */
 object RendererCompatibility {
     fun assess(
@@ -53,21 +54,51 @@ object RendererCompatibility {
         }
 
         val requiredAbis = candidate.requirements.supportedAbis
-        if (requiredAbis.isNotEmpty()) {
-            if (device.supportedAbis.none { it in requiredAbis }) {
-                incompatible = true
-                reasons += "No matching packaged ABI was detected"
-            }
+        if (requiredAbis.isNotEmpty() && device.supportedAbis.none { it in requiredAbis }) {
+            incompatible = true
+            reasons += "No matching packaged ABI was detected"
         }
 
         candidate.requirements.minimumGles?.let { minimum ->
-            val detected = parseGles(device.openGlesVersion)
-            if (detected == null) {
-                unknown = true
-                reasons += "OpenGL ES version could not be determined"
-            } else if (detected < minimum) {
-                incompatible = true
-                reasons += "OpenGL ES ${minimum.first}.${minimum.second} or newer is required"
+            val detected = device.parsedOpenGlesVersion
+            val required = GraphicsApiVersion(minimum.first, minimum.second)
+            when {
+                detected == null -> {
+                    unknown = true
+                    reasons += "OpenGL ES version could not be determined"
+                }
+                detected < required -> {
+                    incompatible = true
+                    reasons += "OpenGL ES $required or newer is required"
+                }
+            }
+        }
+
+        candidate.requirements.minimumDesktopGl?.let { required ->
+            val detected = device.parsedDesktopGlVersion
+            when {
+                detected == null -> {
+                    unknown = true
+                    reasons += "Desktop OpenGL version from the active renderer context could not be determined"
+                }
+                detected < required -> {
+                    incompatible = true
+                    reasons += "Desktop OpenGL $required or newer is required"
+                }
+            }
+        }
+
+        candidate.requirements.minimumGlsl?.let { required ->
+            val detected = device.parsedGlslVersion
+            when {
+                detected == null -> {
+                    unknown = true
+                    reasons += "GLSL version from the active renderer context could not be determined"
+                }
+                detected < required -> {
+                    incompatible = true
+                    reasons += "GLSL $required or newer is required"
+                }
             }
         }
 
@@ -84,8 +115,7 @@ object RendererCompatibility {
             }
         }
 
-        val missingExtensions = candidate.requirements.requiredEglExtensions -
-            device.eglExtensions
+        val missingExtensions = candidate.requirements.requiredEglExtensions - device.eglExtensions
         if (missingExtensions.isNotEmpty()) {
             if (device.eglExtensions.isEmpty()) {
                 unknown = true
@@ -103,13 +133,5 @@ object RendererCompatibility {
         }
         if (reasons.isEmpty()) reasons += "All declared requirements passed; runtime testing is still required"
         return RendererAssessment(candidate, status, reasons)
-    }
-
-    private fun parseGles(value: String?): Pair<Int, Int>? {
-        if (value == null) return null
-        val match = Regex("""^(\d+)\.(\d+)""").find(value.trim()) ?: return null
-        return match.groupValues[1].toIntOrNull()?.let { major ->
-            match.groupValues[2].toIntOrNull()?.let { minor -> major to minor }
-        }
     }
 }
