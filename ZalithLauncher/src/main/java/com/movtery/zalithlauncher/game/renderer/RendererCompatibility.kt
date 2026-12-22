@@ -75,7 +75,10 @@ object RendererCompatibility {
             if (!device.hasVulkanEvidence) {
                 unknown = true
                 reasons += "Vulkan support could not be confirmed"
-            } else if ((device.vulkanApiVersion ?: 0) <= 0) {
+            } else if (device.vulkanApiVersion == null) {
+                unknown = true
+                reasons += "Vulkan API version could not be determined"
+            } else if (device.vulkanApiVersion <= 0) {
                 incompatible = true
                 reasons += "A usable Vulkan API version was not reported"
             }
