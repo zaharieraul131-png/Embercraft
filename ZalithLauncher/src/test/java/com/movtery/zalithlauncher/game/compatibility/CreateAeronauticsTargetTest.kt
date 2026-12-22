@@ -17,6 +17,23 @@ class CreateAeronauticsTargetTest {
     }
 
     @Test
+    fun rejectsDesktopOpenGlBelowMinecraftBaseline() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment("1.21.1", "NeoForge", 21, completeMods, desktopGlVersion = "3.1")
+        )
+        assertFalse(result.compatible)
+        assertTrue(result.blockers.any { it.contains("OpenGL 3.1") })
+    }
+
+    @Test
+    fun acceptsDesktopOpenGlBaseline() {
+        val result = CreateAeronauticsTarget.assess(
+            GameEnvironment("1.21.1", "NeoForge", 21, completeMods, desktopGlVersion = "3.2")
+        )
+        assertTrue(result.compatible)
+    }
+
+    @Test
     fun rejectsWrongMinecraftVersion() {
         val result = CreateAeronauticsTarget.assess(
             GameEnvironment("1.20.1", "NeoForge", 21, completeMods)
