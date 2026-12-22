@@ -69,38 +69,13 @@ class GraphicsCapabilityProbe(private val context: Context) {
         val extensions: Set<String>
     )
 
+    /**
+     * EGL initialization/termination can interfere with contexts owned by the
+     * UI or game. Do not initialize a display just for diagnostics. EGL details
+     * should be collected later from the renderer's already-active context.
+     */
     private fun queryEgl(warnings: MutableList<String>): EglInfo {
-        var display: EGLDisplay? = null
-        var initialized = false
-        return try {
-            display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
-            if (display == EGL14.EGL_NO_DISPLAY) {
-                warnings += "EGL display unavailable"
-                return EglInfo(null, null, emptySet())
-            }
-            val versions = IntArray(2)
-            initialized = EGL14.eglInitialize(display, versions, 0, versions, 1)
-            if (!initialized) {
-                warnings += "EGL initialization failed (0x${Integer.toHexString(EGL14.eglGetError())})"
-                return EglInfo(null, null, emptySet())
-            }
-            fun query(name: Int): String? =
-                EGL14.eglQueryString(display, name)?.takeIf { it.isNotBlank() }
-
-            EglInfo(
-                vendor = query(EGL14.EGL_VENDOR),
-                version = query(EGL14.EGL_VERSION),
-                extensions = query(EGL14.EGL_EXTENSIONS)
-                    ?.split(Regex("\\s+"))
-                    ?.filter(String::isNotBlank)
-                    ?.toSet()
-                    ?: emptySet()
-            )
-        } catch (error: Throwable) {
-            warnings += "EGL probe failed: ${error.javaClass.simpleName}"
-            EglInfo(null, null, emptySet())
-        } finally {
-            if (initialized && display != null) EGL14.eglTerminate(display)
-        }
+        warnings += "EGL details deferred until an active renderer context is available"
+        return EglInfo(null, null, emptySet())
     }
 }
