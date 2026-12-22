@@ -42,7 +42,7 @@ Never commit signing keys, passwords, API keys, OAuth secrets, or private config
 
 ## Named compatibility target: Create Aeronautics
 
-The first dedicated heavy-mod target is the official Create Aeronautics bundle for Minecraft 1.21.1, NeoForge, and Java 21. The profile checks the bundle mod ID plus its required Create and Sable dependencies, and warns about the documented Iris visual issues. See [the compatibility target](docs/CREATE_AERONAUTICS.md).
+The first dedicated heavy-mod target is the official Create Aeronautics bundle for Minecraft 1.21.1, NeoForge, and Java 21. The profile checks the bundle mod ID, Create/Sable dependencies, recommended mod versions, NeoForge build, Java 21 and desktop OpenGL 3.2 baseline. It keeps shader support optional and checks active renderer capabilities rather than guessing from GLES. See [the compatibility target](docs/CREATE_AERONAUTICS.md).
 
 The preflight policy and pure Kotlin checks are implemented, but they are not yet connected to the launcher UI or live mod scanner. This repository still does not contain the complete upstream Android project and native/runtime assets, so there is no installable EmberCraft APK or verified on-device Aeronautics launch yet.
 
@@ -51,12 +51,13 @@ The preflight policy and pure Kotlin checks are implemented, but they are not ye
 - [x] Create the standalone EmberCraft repository.
 - [x] Review the upstream license and documented modification conditions.
 - [x] Record the upstream architecture and integration plan.
-- [ ] Import a complete, audited upstream source snapshot (including required native and runtime assets).
+- [x] Add a CI build workspace that imports a pinned, audited upstream source snapshot and excludes signing keys and private legal documents.
+- [ ] Mirror the complete source and native/runtime assets into EmberCraft's own Git history.
 - [ ] Establish a reproducible Android build baseline with safe local/CI signing configuration.
 - [x] Add passive Android graphics capability probing foundation.
 - [x] Add conservative renderer requirement assessment and unit tests.
 - [x] Add Create Aeronautics 1.21.1 / NeoForge / Java 21 compatibility preflight and performance guidance.
-- [x] Add the required unofficial-modification notice component (startup/main-screen integration pending).
+- [x] Add and integrate the required unofficial-modification notice on the main screen.
 - [ ] Wire assessments to verified renderer payload metadata and diagnostics.
 - [ ] Run unit tests and Android build against the complete project.
 - [ ] Build and test the first debug APK.
