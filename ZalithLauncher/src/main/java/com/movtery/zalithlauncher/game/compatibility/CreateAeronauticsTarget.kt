@@ -15,10 +15,10 @@ package com.movtery.zalithlauncher.game.compatibility
  */
 object CreateAeronauticsTarget {
     const val MINECRAFT_VERSION = "1.21.1"
-    const val MINIMUM_JAVA_MAJOR = 21
+    const val REQUIRED_JAVA_MAJOR = 21
     const val REQUIRED_LOADER = "neoforge"
 
-    val requiredMods: Set<String> = setOf("create", "sable", "aeronautics")
+    val requiredMods: Set<String> = setOf("create", "sable", "aeronautics_bundled")
 
     val performanceGuidance: List<String> = listOf(
         "Start without shader packs; Aeronautics reports visual issues with Iris.",
@@ -39,9 +39,9 @@ object CreateAeronauticsTarget {
             blockers += "Requires the NeoForge loader."
         }
         if (environment.javaMajorVersion == null) {
-            blockers += "Java runtime version is unknown; Java 21 or newer is required."
+            blockers += "Java runtime version is unknown; Java 21 is required for this target."
         } else if (environment.javaMajorVersion < MINIMUM_JAVA_MAJOR) {
-            blockers += "Java ${environment.javaMajorVersion} is too old; use Java 21 or newer."
+            blockers += "Java ${environment.javaMajorVersion} is not the required Java 21 runtime."
         }
 
         val installed = environment.installedModIds.map { it.lowercase() }.toSet()
